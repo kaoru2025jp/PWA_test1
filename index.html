@@ -1,36 +1,127 @@
 <!DOCTYPE html>
-<html>
-<body>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>取引計算書 - Excel風</title>
+</head>
+<body style="font-family: sans-serif; background:#fff;">
+<div style="max-width:700px; margin:20px auto; border:2px solid #217346;">
+  <div style="background:#217346; color:#fff; padding:12px; text-align:center; font-size:18px; font-weight:bold;">
+    取引計算書
+  </div>
 
-<button onclick="testWebhook()">テスト送信</button>
+  <!-- 入力テーブル 縦表示 -->
+  <div style="padding:15px;">
+    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+      <tr>
+        <th style="border:1px solid #8ea9db; background:#d9e1f2; padding:10px; width:30%; text-align:center;">項目</th>
+        <th style="border:1px solid #8ea9db; background:#d9e1f2; padding:10px; width:70%; text-align:center;">入力値</th>
+      </tr>
+      <tr>
+        <td style="border:1px solid #8ea9db; background:#f2f6fc; padding:10px; text-align:center; font-weight:bold;">S</td>
+        <td style="border:1px solid #8ea9db; padding:0;"><input type="number" id="S" style="width:100%; border:0; padding:12px; box-sizing:border-box; text-align:right; font-size:16px;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #8ea9db; background:#f2f6fc; padding:10px; text-align:center; font-weight:bold;">B</td>
+        <td style="border:1px solid #8ea9db; padding:0;"><input type="number" id="B" style="width:100%; border:0; padding:12px; box-sizing:border-box; text-align:right; font-size:16px;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #8ea9db; background:#f2f6fc; padding:10px; text-align:center; font-weight:bold;">O1</td>
+        <td style="border:1px solid #8ea9db; padding:0;"><input type="number" id="O1" style="width:100%; border:0; padding:12px; box-sizing:border-box; text-align:right; font-size:16px;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #8ea9db; background:#f2f6fc; padding:10px; text-align:center; font-weight:bold;">O2</td>
+        <td style="border:1px solid #8ea9db; padding:0;"><input type="number" id="O2" style="width:100%; border:0; padding:12px; box-sizing:border-box; text-align:right; font-size:16px;"></td>
+      </tr>
+    </table>
+
+    <div style="text-align:center; margin-top:15px;">
+      <button onclick="calc()" style="background:#217346; color:white; border:none; padding:10px 40px; font-size:15px; cursor:pointer; border-radius:3px;">計算</button>
+      <button onclick="resetForm()" style="background:#c00000; color:white; border:none; padding:10px 20px; font-size:15px; cursor:pointer; border-radius:3px; margin-left:8px;">リセット</button>
+      <button onclick="showArticles()" style="background:#ffffff; border:1px solid #8ea9db; padding:10px 20px; font-size:15px; cursor:pointer; border-radius:3px; margin-left:8px;">条文表示</button>
+    </div>
+  </div>
+
+  <!-- 出力テーブル Excel風 -->
+  <div id="result-area" style="display:none; padding:0 15px 15px 15px;">
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <tr style="background:#404040; color:white;">
+        <th style="border:1px solid #a8a8a8; padding:8px; text-align:center; width:50px;">No.</th>
+        <th style="border:1px solid #a8a8a8; padding:8px; text-align:left;">計算項目</th>
+        <th style="border:1px solid #a8a8a8; padding:8px; text-align:left;">数式</th>
+        <th style="border:1px solid #a8a8a8; padding:8px; text-align:right; width:140px;">計算結果</th>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d0d0; padding:8px; text-align:center; background:#f2f2f2;">1</td>
+        <td style="border:1px solid #d0d0d0; padding:8px;">合計</td>
+        <td style="border:1px solid #d0d0d0; padding:8px; font-family:monospace;">S - B + O1 + O2</td>
+        <td id="res-total" style="border:1px solid #d0d0d0; padding:8px; text-align:right; font-weight:bold; background:#e2efda;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d0d0; padding:8px; text-align:center; background:#f2f2f2;">2</td>
+        <td style="border:1px solid #d0d0d0; padding:8px;">比率1</td>
+        <td style="border:1px solid #d0d0d0; padding:8px; font-family:monospace;">(B - S) / O1</td>
+        <td id="res-t1" style="border:1px solid #d0d0d0; padding:8px; text-align:right;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #d0d0d0; padding:8px; text-align:center; background:#f2f2f2;">3</td>
+        <td style="border:1px solid #d0d0d0; padding:8px;">比率2</td>
+        <td style="border:1px solid #d0d0d0; padding:8px; font-family:monospace;">(B - S) / O2</td>
+        <td id="res-t2" style="border:1px solid #d0d0d0; padding:8px; text-align:right;"></td>
+      </tr>
+    </table>
+  </div>
+
+  <div id="articles" style="display:none; margin:15px; padding:12px; border:1px solid #bfbfbf; background:#fffde7; font-size:13px; line-height:1.9;">
+    <strong>条文</strong><br>
+    第1条　銘柄と国債の交換の取引をこの計算書ですることができる。<br>
+    第2条　この仲介を取引するものは取り分として国債を受け取る権利がある。<br>
+    第3条　この取引を独立したオプション市場とすることができる。<br>
+    第4条　この取引で仲介者は融資の斡旋をすることはできない。<br>
+    第5条　この取引で不動産のホルダーが融資の斡旋を認めた場合はこの限りではない。
+  </div>
+</div>
 
 <script>
-function testWebhook(){
+function calc(){
+  const S = Number(document.getElementById("S").value);
+  const B = Number(document.getElementById("B").value);
+  const O1 = Number(document.getElementById("O1").value);
+  const O2 = Number(document.getElementById("O2").value);
 
-fetch("https://script.google.com/macros/s/AKfycbwhJdYchB0wdI4ODGpYqvJTowS0P2IhDlXYouBWTkofnwA1gG1dKwIzt1LCmV6osmEy/exec", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    message: "テスト成功",
-    time: new Date().toISOString()
-  })
-})
-.then(res => {
-  if(res.ok){
-    alert("送信成功");
-  }else{
-    alert("サーバー応答あり（失敗）");
+  if(O1 === 0 || O2 === 0){
+    alert("O1・O2には0以外を入力してください。");
+    return;
   }
-})
-.catch(err => {
-  alert("完全に失敗（通信不可）");
-  console.log(err);
-});
 
+  document.getElementById("res-total").textContent = (S - B + O1 + O2).toLocaleString();
+  document.getElementById("res-t1").textContent = ((B - S) / O1).toFixed(4);
+  document.getElementById("res-t2").textContent = ((B - S) / O2).toFixed(4);
+
+  document.getElementById("result-area").style.display = "block";
+}
+
+function resetForm(){
+  document.getElementById("S").value = "";
+  document.getElementById("B").value = "";
+  document.getElementById("O1").value = "";
+  document.getElementById("O2").value = "";
+
+  document.getElementById("res-total").textContent = "";
+  document.getElementById("res-t1").textContent = "";
+  document.getElementById("res-t2").textContent = "";
+
+  document.getElementById("result-area").style.display = "none";
+  document.getElementById("articles").style.display = "none";
+
+  document.getElementById("S").focus();
+}
+
+function showArticles(){
+  const el = document.getElementById("articles");
+  el.style.display = (el.style.display === "none" || el.style.display === "") ? "block" : "none";
 }
 </script>
-
 </body>
 </html>
